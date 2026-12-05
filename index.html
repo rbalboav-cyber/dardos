@@ -125,6 +125,10 @@ header button{padding:0 16px;font-weight:600}
 .pad button:active{transform:scale(.94)}
 .pad button.x{font:600 17px Barlow,sans-serif}
 .pad button.u{grid-column:span 2;background:transparent;border:2px solid var(--line)}
+.pad.ck{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pad.ck button.u{grid-column:span 3}
+.pad.ck button.z{color:var(--mut)}
+.pad.ck button.n{font-size:32px}
 .pad button:disabled{opacity:.3}
 .pad.m2 button.n{box-shadow:inset 0 -4px 0 var(--grn)}
 .pad.m3 button.n{box-shadow:inset 0 -4px 0 var(--red)}
@@ -184,6 +188,7 @@ body.playing .mods{margin:6px 0}
 body.playing .mods button{min-height:0;height:clamp(38px,6dvh,50px)}
 body.playing #game>.pad{flex:1 1 auto;min-height:0;grid-auto-rows:minmax(0,1fr)}
 body.playing .pad button{min-height:0;height:100%;font-size:clamp(20px,3.6dvh,28px)}
+body.playing .pad.ck button.n{font-size:clamp(24px,4.4dvh,36px)}
 body.playing .pad button.x{font-size:clamp(13px,2.1dvh,16px)}
 </style>
 <div class="ov" id="ov" hidden><div class="box" id="box"></div></div>
@@ -325,8 +330,17 @@ function render(){
   $('#last').innerHTML=L?`${esc(g.p[L.i].name)}: ${L.d.map(lbl).join(', ')||'–'} ${L.bust?'<b>¡Pasado!</b>':ck?'':'= '+L.sum}`:`Empieza ${esc(g.p[g.starter].name)}`;
   $('#dbl').setAttribute('aria-pressed',mult===2);$('#tpl').setAttribute('aria-pressed',mult===3);
   const pad=$('#pad');pad.className='pad m'+mult;
-  let h='';for(let i=1;i<=20;i++)h+=`<button class="n" data-n="${i}">${i}</button>`;
-  h+=`<button class="n" data-n="25" ${mult===3?'disabled':''}>${mult===2?'Bull':'25'}</button><button class="x" data-n="0">Fallo</button><button class="x" id="skip">Fin turno</button><button class="x u" id="und" ${undo.length?'':'disabled'}>↶ Deshacer</button>`;
+  let h='';
+  const bull=`<button class="n" data-n="25" ${mult===3?'disabled':''}>${mult===2?'Bull':'25'}</button>`;
+  const und=`<button class="x u" id="und" ${undo.length?'':'disabled'}>↶ Deshacer</button>`;
+  if(ck){
+    pad.classList.add('ck');
+    for(const i of [20,19,18,17,16,15])h+=`<button class="n" data-n="${i}">${i}</button>`;
+    h+=bull+`<button class="n z" data-n="0">0</button><button class="x" id="skip">Fin turno</button>`+und;
+  }else{
+    for(let i=1;i<=20;i++)h+=`<button class="n" data-n="${i}">${i}</button>`;
+    h+=bull+`<button class="x" data-n="0">Fallo</button><button class="x" id="skip">Fin turno</button>`+und;
+  }
   pad.innerHTML=h;
   renderOver();
 }
