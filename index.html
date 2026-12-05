@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Dardos">
@@ -26,7 +26,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-
 .num{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;font-variant-numeric:tabular-nums}
 button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;border-radius:12px;background:var(--key)}
 button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.wrap{max-width:560px;margin:0 auto;padding:12px max(3vw,12px) 24px}
+.wrap{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) max(3vw,12px) calc(env(safe-area-inset-bottom) + 24px)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -85,7 +85,7 @@ header button{padding:0 16px;font-weight:600}
 .ct td,.ct th{text-align:center;padding:4px 6px;border-bottom:1px solid var(--line);font-size:20px}
 .ct th{font-size:14px;font-weight:600;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:90px}
 .ct th.on{color:var(--red)}
-.ct td.t{font-family:"Barlow Condensed";font-weight:700;color:var(--mut)}
+.ct td.t{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;color:var(--mut)}
 .ct td.cl{color:var(--grn)}
 .ct tr.dead td{opacity:.35}
 </style>
@@ -147,6 +147,45 @@ header button{padding:0 16px;font-weight:600}
 .box .pri{background:var(--red);color:#fff}
 @keyframes pop{from{transform:scale(.9);opacity:0}}
 </style>
+<style>
+/* Pantalla de juego: todo cabe en una pantalla, sin scroll */
+body.playing{overflow:hidden;overscroll-behavior:none}
+body.playing .wrap{height:100vh;height:100dvh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 4px) 10px calc(env(safe-area-inset-bottom) + 8px)}
+body.playing header{padding:2px 0 6px;flex:none}
+body.playing header h1{font-size:22px}
+body.playing header h1 svg{width:22px;height:22px}
+body.playing header button{min-height:36px}
+body.playing #game{flex:1;min-height:0;display:flex;flex-direction:column}
+body.playing #game>*{flex:none}
+body.playing .rbar{margin-bottom:6px}
+body.playing .rbar .rn{font-size:22px}
+body.playing .board{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+body.playing .board::-webkit-scrollbar{display:none}
+body.playing .pc{flex:1 1 0;min-width:104px;padding:6px 10px;border-radius:12px}
+body.playing .pc.on{transform:none}
+body.playing .pc .sc{font-size:clamp(30px,7.5dvh,58px)}
+body.playing .pc .st{font-size:12px}
+body.playing .board.many{gap:4px}
+body.playing .board.many .pc{min-width:0;padding:4px 5px;overflow:hidden}
+body.playing .board.many .pc .nm{font-size:13px}
+body.playing .board.many .pc .sc{font-size:min(5dvh,40px,calc((100vw - 30px) / var(--n) / 2.1))}
+body.playing .board.many .pc .st{flex-direction:column;gap:0;font-size:11px;line-height:1.3}
+body.playing .board.many .pc .st span{overflow:hidden;text-overflow:ellipsis}
+body.playing .ct{table-layout:fixed}
+body.playing .ct tr>:first-child{width:44px}
+body.playing .turn .sum.nm2{font:600 14px/1.2 Barlow,sans-serif;padding:0 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;line-height:clamp(36px,6dvh,50px)}
+body.playing .co{margin-top:4px;min-height:20px;font-size:15px;line-height:20px}
+body.playing .ct{margin-top:2px}
+body.playing .ct td,body.playing .ct th{padding:0 4px;font-size:clamp(13px,2.3dvh,18px);line-height:1.25}
+body.playing .turn{margin:6px 0 2px}
+body.playing .turn div{min-height:0;height:clamp(36px,6dvh,50px);font-size:clamp(20px,3.4dvh,26px)}
+body.playing .last{font-size:13px;min-height:18px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.playing .mods{margin:6px 0}
+body.playing .mods button{min-height:0;height:clamp(38px,6dvh,50px)}
+body.playing #game>.pad{flex:1 1 auto;min-height:0;grid-auto-rows:minmax(0,1fr)}
+body.playing .pad button{min-height:0;height:100%;font-size:clamp(20px,3.6dvh,28px)}
+body.playing .pad button.x{font-size:clamp(13px,2.1dvh,16px)}
+</style>
 <div class="ov" id="ov" hidden><div class="box" id="box"></div></div>
 
 <script>
@@ -183,7 +222,7 @@ $('#startBtn').onclick=()=>{startGame();show('game')};
 $('#contBtn').onclick=()=>show('game');
 $('#menuBtn').onclick=()=>{renderSetup();show('setup')};
 
-function show(v){$('#setup').hidden=v!=='game'?false:true;$('#game').hidden=v!=='game';$('#menuBtn').hidden=v!=='game';if(v==='game')render();window.scrollTo(0,0)}
+function show(v){$('#setup').hidden=v!=='game'?false:true;$('#game').hidden=v!=='game';$('#menuBtn').hidden=v!=='game';document.body.classList.toggle('playing',v==='game');if(v==='game')render();window.scrollTo(0,0)}
 
 /* ---------- lógica ---------- */
 function startGame(){
@@ -272,6 +311,7 @@ function render(){
   const R=g.round||1,RM=g.rounds||0,lastR=RM&&R===RM&&!g.over;
   $('#rbar').className='rbar'+(lastR?' end':'');
   $('#rbar').innerHTML=`<div class="rn num"><small>${lastR?'Última ronda':'Ronda'}</small>${R}${RM?' / '+RM:''}</div>${RM?`<div class="tr"><i style="width:${Math.round(R/RM*100)}%"></i></div>`:'<div style="flex:1"></div>'}<div class="lg">Leg ${g.leg}</div>`;
+  $('#board').className='board'+(g.p.length>3?' many':'');$('#board').style.setProperty('--n',g.p.length);
   $('#board').innerHTML=g.p.map((p,i)=>`<div class="pc ${i===g.cur&&!g.over?'on':''}"><div class="nm">${esc(p.name)}</div><div class="sc num">${p.score}</div><div class="st"><span>Legs ${p.legs}</span><span>${ck?'MPR':'Media'} ${avg(p)}</span></div></div>`).join('');
   const p=g.p[g.cur];
   let co='';
@@ -280,7 +320,7 @@ function render(){
   $('#cricket').innerHTML=ck?`<table class="ct"><tr><th></th>${g.p.map((q,i)=>`<th class="${i===g.cur?'on':''}">${esc(q.name)}</th>`).join('')}</tr>${CT.map((t,j)=>{const dead=g.p.every(q=>q.marks[j]>=3);return `<tr class="${dead?'dead':''}"><td class="t">${t===25?'Bull':t}</td>${g.p.map(q=>{const k=q.marks[j];return `<td class="${k>=3?'cl':''}">${['','/','✕','⊗'][Math.min(k,3)]}</td>`}).join('')}</tr>`}).join('')}</table>`:'';
   const slots=[0,1,2].map(i=>{const d=g.turn[i];return `<div class="${d?'f':''}">${d?lbl(d):''}</div>`}).join('');
   const sum=g.turn.reduce((a,d)=>a+d.v,0);
-  $('#turn').innerHTML=slots+`<div class="sum">${ck?esc(p.name.split(' ')[0]):sum}</div>`;
+  $('#turn').innerHTML=slots+`<div class="sum${ck?' nm2':''}">${ck?esc(p.name.split(' ')[0]):sum}</div>`;
   const L=g.last;
   $('#last').innerHTML=L?`${esc(g.p[L.i].name)}: ${L.d.map(lbl).join(', ')||'–'} ${L.bust?'<b>¡Pasado!</b>':ck?'':'= '+L.sum}`:`Empieza ${esc(g.p[g.starter].name)}`;
   $('#dbl').setAttribute('aria-pressed',mult===2);$('#tpl').setAttribute('aria-pressed',mult===3);
